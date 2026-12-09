@@ -2,9 +2,6 @@ import time as tm
 
 # DECLARAÇÕES DE FUNÇÕES
 def registrarItem(itens):
-    print('------------------MENU DE CADASTRO-----------------')
-    print('Esse comando irá somente registrar o item na memória do programa, não ao seu inventário.')
-
     # verifica se o valor digitado para o nome do item faz sentido para o programa
     # ou seja, se não é vazio e se é um alfanumérico
     while True:
@@ -51,16 +48,13 @@ def registrarItem(itens):
     return itens
 
 def exibirItens(itens):
-    print("----------------ITENS REGISTRADOS----------------")
-
-    if(len(itens) == 0):
+    if not itens:
         print('Nenhum item foi cadastrado até o momento.')
         return
 
     larguraNome = 30
     larguraCapacidade = 19
 
-    print('Listagem de itens criados: ')
     print(f'{'Nome item':<{larguraNome}} {'Capacidade máxima':>{larguraCapacidade}}')
     print(f'{'-' * larguraNome} {'-' * larguraCapacidade}')
 
@@ -69,7 +63,40 @@ def exibirItens(itens):
 
 
     print('-' * (larguraNome + larguraCapacidade + 1))
+    
+    return
 
+def removerItem(itens, inventario):
+    if not itens:
+        print('Nenhum item foi cadastrado até o momento.')
+        return
+
+    print('Os itens disponíveis estão listados abaixo:')
+    exibirItens(itens)
+
+    print(f'{'-' * (16)}MENU DE REMOÇÃO{'-' * (16)}')
+    
+    while True:
+        try:
+            nomeItem = input('Digite o nome do item a ser removido: ')
+            if not nomeItem:
+                raise ValueError('O nome do item não pode ser vazio.')
+            if nomeItem.isdecimal():
+                raise ValueError('O nome do item não deve ser composto somente de números.')
+            break
+        except ValueError as e:
+            print(e)
+
+    nomeItem = nomeItem.strip()
+    nomeItem = nomeItem.upper()
+    
+    for i, (nome, capacidade) in enumerate(itens):
+        if nomeItem == nome:
+            print(f"{nomeItem} foi deletado com sucesso!")
+            itens.pop(i)
+            return itens # vai parar a função quando encontrar o item certo
+
+    print(f'{nomeItem} não existe.')
     return
 
 # ==========================================================================================================
@@ -83,7 +110,7 @@ listaItens = []
 
 # vai ser uma lista de listas
 # [jogada, nome, qtdObtida]
-matrizCadastroEspecifico = []
+inventario = []
 
 jogadaAtual = 1
 
@@ -101,15 +128,29 @@ while(True):
 
     comando = int(input('Digite um comando: '))
 
+    # match é o equivalente ao switch do C
     match comando:
         case 1:
+            print(f'{'-' * (16)}MENU DE CADASTRO{'-' * (16)}')
+            print('Esse comando irá somente registrar o item na memória do programa, não ao seu inventário.')
+
             listaItens = registrarItem(listaItens)
+
+            print('=' * 32)
             print('Retornando ao menu principal...')
+
             tm.sleep(1)
         case 2:
-            exibirItens(listaItens)
-            retornarAoMenu = input('Aperte enter para voltar ao menu principal: ')
+            print(f'{'-' * (16)}ITENS REGISTRADOS{'-' * (16)}')
 
+            exibirItens(listaItens)
+            
+            retornarAoMenu = input('Aperte enter para voltar ao menu principal: ')
+            print('Retornando ao menu principal...')
+
+            tm.sleep(1)
+        case 4:
+            listaItens = removerItem(listaItens, inventario)
             print('Retornando ao menu principal...')
             tm.sleep(1)
         case 7:
