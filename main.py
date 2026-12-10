@@ -1,22 +1,25 @@
 import time as tm
 
 # DECLARAÇÕES DE FUNÇÕES
-def registrarItem(itens):
-    # verifica se o valor digitado para o nome do item faz sentido para o programa
-    # ou seja, se não é vazio e se é um alfanumérico
+def verificarEntradaNome():
     while True:
         try:
-            nomeItem = input('Digite o nome do item a ser adicionado: ')
-            if not nomeItem:
+            nome = input('Digite o nome do item: ')
+            if not nome:
                 raise ValueError('O nome do item não pode ser vazio.')
-            if nomeItem.isdecimal():
-                raise ValueError('O nome do item não deve ser composto somente de números.')
+            if nome.isdecimal():
+                raise ValueError('O nome do item não pode ser composto somente de números.')
             break
         except ValueError as e:
             print(e)
 
+    return nome
+
+def registrarItem(itens):
     # trata espaços extras no início e no fim da string e deixa ela em caps para o programa
     # não ser case sensitive
+    nomeItem = verificarEntradaNome()
+
     nomeItem = nomeItem.strip()
     nomeItem = nomeItem.upper()
 
@@ -76,17 +79,7 @@ def removerItem(itens, inventario):
 
     print(f'{'-' * (16)}MENU DE REMOÇÃO{'-' * (16)}')
     
-    while True:
-        try:
-            nomeItem = input('Digite o nome do item a ser removido: ')
-            if not nomeItem:
-                raise ValueError('O nome do item não pode ser vazio.')
-            if nomeItem.isdecimal():
-                raise ValueError('O nome do item não deve ser composto somente de números.')
-            break
-        except ValueError as e:
-            print(e)
-
+    nomeItem = verificarEntradaNome()
     nomeItem = nomeItem.strip()
     nomeItem = nomeItem.upper()
     
@@ -99,6 +92,29 @@ def removerItem(itens, inventario):
     print(f'{nomeItem} não existe.')
     return
 
+def consultarItem(itens):
+    if not itens:
+        print('Nenhum item foi cadastrado até o momento.')
+        return
+
+    print('Os itens disponíveis estão listados abaixo:')
+    exibirItens(itens)
+
+    nomeItem = verificarEntradaNome()
+    nomeItem = nomeItem.strip()
+    nomeItem = nomeItem.upper()
+
+    for nome, capacidade in itens:
+        if nomeItem == nome:
+            print(f'Item: {nome}')
+            print(f'Capacidade: {capacidade}')
+
+            return
+
+    print(f'{nomeItem} não existe.')
+    return
+
+    
 # ==========================================================================================================
 
 
@@ -147,10 +163,18 @@ while(True):
             
             retornarAoMenu = input('Aperte enter para voltar ao menu principal: ')
             print('Retornando ao menu principal...')
-
             tm.sleep(1)
+        case 3:
+            print(f'{'-' * (16)}MENU DE CONSULTA{'-' * (16)}')
+
+            consultarItem(listaItens)
+
+            retornarAoMenu = input('Aperte enter para voltar ao menu principal: ')
+            print('Retornando ao menu principal...')
         case 4:
             listaItens = removerItem(listaItens, inventario)
+            
+            retornarAoMenu = input('Aperte enter para voltar ao menu principal: ')
             print('Retornando ao menu principal...')
             tm.sleep(1)
         case 7:
