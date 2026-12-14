@@ -82,6 +82,12 @@ def removerItem(itens, inventario):
     nomeItem = verificarEntradaNome()
     nomeItem = nomeItem.strip()
     nomeItem = nomeItem.upper()
+
+    # verifica se o item digitado está no inventário e cancela a remoção caso sim
+    for jogada, nome, quantidade in inventario:
+        if nomeItem == nome:
+            print(f'"{nomeItem}" não pode ser removido(a) pois já está no inventário.')
+            return
     
     for i, (nome, capacidade) in enumerate(itens):
         if nomeItem == nome:
@@ -114,7 +120,70 @@ def consultarItem(itens):
     print(f'{nomeItem} não existe.')
     return
 
+def adicionarAoInventario(jogada, itens, inventario):
+    if not itens:
+        print('Nenhum item foi cadastrado até o momento.')
+        return
+
+    encontrou = False # inicializa a variável como -1 para verificar se o item digitado existe
+
+    print('Os itens disponíveis estão listados abaixo:')
+    exibirItens(itens)
+
+    print(f'{'-' * (16)}MENU DE INVENTÁRIO{'-' * (16)}')
+
+    nomeItem = verificarEntradaNome()
+    nomeItem = nomeItem.strip()
+    nomeItem = nomeItem.upper()
+
+    for nome, capacidade in itens:
+        if nomeItem == nome:
+            limiteItem = capacidade # essa variável vai ser útil depois
+            encontrou = True # troca o valor da variável para fazer a verificação em seguida
+            break
+
+    # para o valor de indiceItem ser igual a -1, significa que o for anterior não encontrou o item informado
+    if not encontrou:
+        print(f'"{nomeItem}" não existe.')
+        return
+
+    # conta a quantidade de tal item no inventário
+    totalJaObtido = 0
+    for jogadaItem, nome, quantidade in inventario:
+        if nomeItem == nome:
+            totalJaObtido += quantidade
+
+    # o programa verifica primeiro se é possível obter o item desejado
+    restante = limiteItem - totalJaObtido
+    if restante <= 0:
+        print(f'Você já atingiu a capacidade máxima ({limiteItem}) de "{nomeItem}"')
+        return
+
+    # loop que garante que o valor digitado para a quantidade de itens seja válido
+    while True:
+        try:
+            print(f'Total já obtido de "{nomeItem}": {totalJaObtido}/{limiteItem} (restante permitido: {restante}).')
+            quantidadeObtida = int(input(f'Digite quantos(as) {nomeItem} você deseja adicionar ao inventário: '))
+
+            if quantidadeObtida <= 0 or quantidadeObtida > restante:
+                raise ValueError('Digite apenas um número inteiro dentro do intervalo. Digite novamente.')
+            if not quantidadeObtida:
+                raise ValueError('A quantidade obtida não pode ser vazia. Digite novamente.')
+
+            break
+        except ValueError as e:
+            print(e)
+
     
+    item = (jogada, nomeItem, quantidadeObtida)
+    inventario.append(item)
+    jogada += 1
+
+    print(f'{nomeItem} foi adicionado(a) no inventário com sucesso!')
+    
+    return inventario
+
+
 # ==========================================================================================================
 
 
@@ -137,8 +206,8 @@ while(True):
     print('| Listar itens registrados ................. (2) |')
     print('| Consultar um item ........................ (3) |')
     print('| Remover um item .......................... (4) |')
-    print('| Adicionar item ao inventario ............. (5) |')
-    print('| Mostrar inventario ....................... (6) |')
+    print('| Adicionar item ao inventário ............. (5) |')
+    print('| Mostrar inventário ....................... (6) |')
     print('| Encerrar o programa ...................... (7) |')
     print('==================================================')
 
@@ -174,6 +243,13 @@ while(True):
         case 4:
             listaItens = removerItem(listaItens, inventario)
             
+            retornarAoMenu = input('Aperte enter para voltar ao menu principal: ')
+            print('Retornando ao menu principal...')
+            tm.sleep(1)
+        case 5:
+            if inventario == adicionarAoInventario(jogadaAtual, listaItens, inventario):
+                jogadaAtual += 1
+
             retornarAoMenu = input('Aperte enter para voltar ao menu principal: ')
             print('Retornando ao menu principal...')
             tm.sleep(1)
