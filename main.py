@@ -183,6 +183,32 @@ def adicionarAoInventario(jogada, itens, inventario):
     
     return inventario
 
+def exibirJogadas(itens, inventario):
+    if not inventario:
+        print("Inventário vazio.")
+        return
+
+    print(f"{'-' * 16}HISTÓRICO DE JOGADAS{'-' * 16}")
+    print(f"{'Jogada':^7} {'Item':<13} {'Capacidade':^10} {'Quant. Obtida':^13} {'Total do Item':^15}")
+    print(f"{'-' * 7} {'-' * 13} {'-' * 10} {'-' * 13} {'-' * 15}")
+
+    for i in range(len(inventario)):
+        jogada, itemObtido, quantidadeObtida = inventario[i] # faz unpacking da lista
+        capacidadeItem = 0
+        totalObtido = 0
+
+        for j in range(i + 1):
+            turno, itemAdquirido, quantidade = inventario[j]
+            if itemObtido == itemAdquirido:
+                totalObtido += quantidade
+
+        for nome, capacidade in itens:
+            if itemObtido == nome:
+                capacidadeItem = capacidade
+
+        print(f"{jogada:^7} {itemObtido:<13} {capacidadeItem:^10} {quantidadeObtida:^13} {totalObtido:^15}")
+
+    return
 
 # ==========================================================================================================
 
@@ -207,7 +233,7 @@ while(True):
     print('| Consultar um item ........................ (3) |')
     print('| Remover um item .......................... (4) |')
     print('| Adicionar item ao inventário ............. (5) |')
-    print('| Mostrar inventário ....................... (6) |')
+    print('| Mostrar jogadas/inventário ............... (6) |')
     print('| Encerrar o programa ...................... (7) |')
     print('==================================================')
 
@@ -249,6 +275,12 @@ while(True):
         case 5:
             if inventario == adicionarAoInventario(jogadaAtual, listaItens, inventario):
                 jogadaAtual += 1
+
+            retornarAoMenu = input('Aperte enter para voltar ao menu principal: ')
+            print('Retornando ao menu principal...')
+            tm.sleep(1)
+        case 6:
+            exibirJogadas(listaItens, inventario)
 
             retornarAoMenu = input('Aperte enter para voltar ao menu principal: ')
             print('Retornando ao menu principal...')
